@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Techfest 30.0 — Asia's Largest Science & Technology Festival. AI Planet, Robotics Sphere, Space Hub, Startup City, Quantum Core."/>
+  <title>TECHFEST 30.0 — Ignite The Future</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+/* ═══════════════════════════════════════════════
+   TECHFEST 30.0 — STYLESHEET
+   ═══════════════════════════════════════════════ */
+
+/* ── TOKENS ── */
+:root {
+  --bg:      #020510;
+  --bg2:     #040918;
+  --surf:    #08122a;
+  --surf2:   #0c1a38;
+  --bord:    rgba(255,255,255,0.07);
+  --bord-hi: rgba(255,255,255,0.18);
+
+  /* Zone colours */
+  --ai:      #00f0ff;
+  --robot:   #ff4d6d;
+  --space:   #f59e0b;
+  --startup: #34d399;
+  --quantum: #a78bfa;
+
+  --white:   #e8f4ff;
+  --muted:   #3a5270;
+  --muted2:  #1e3048;
+
+  --ff-head: 'Bebas Neue', sans-serif;
+  --ff-body: 'Inter', sans-serif;
+  --ff-mono: 'JetBrains Mono', monospace;
+
+  --ease: cubic-bezier(0.16,1,0.3,1);
+  --max-w: 1200px;
+  --pad: clamp(1.2rem, 5vw, 3rem);
+}
+
+/* ── RESET ── */
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0; }
+html { scroll-behavior:smooth; font-size:16px; }
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: var(--ff-body);
+  overflow-x: hidden;
+  cursor: none;
+}
+a  { color:inherit; text-decoration:none; }
+button { background:none; border:none; cursor:none; font-family:inherit; }
+input,select,textarea { font-family:var(--ff-body); color:var(--white); }
+
+/* ── CANVAS ── */
+#universe {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+
+/* ── CURSOR ── */
+#cursor-dot {
+  position:fixed; width:10px; height:10px;
+  border-radius:50%; background:var(--ai);
+  pointer-events:none; z-index:99999;
+  transform:translate(-50%,-50%);
+  mix-blend-mode:screen;
+  transition:transform .15s var(--ease), background .4s;
+  will-change:left,top;
+}
+#cursor-ring {
+  position:fixed; width:38px; height:38px;
+  border:1.5px solid rgba(0,240,255,.4); border-radius:50%;
+  pointer-events:none; z-index:99998;
+  transform:translate(-50%,-50%);
+  transition:left .08s ease, top .08s ease, width .25s, height .25s, border-color .4s;
+  will-change:left,top;
+}
+body.hov #cursor-dot  { transform:translate(-50%,-50%) scale(2.2); }
+body.hov #cursor-ring { width:52px; height:52px; border-color:var(--ai); }
+
+/* ── PROGRESS ── */
+#progress-bar {
+  position:fixed; top:0; left:0; height:2px; width:0%;
+  background:linear-gradient(90deg, var(--ai), var(--quantum));
+  z-index:10000;
+  box-shadow:0 0 10px var(--ai);
+  transition:width .1s linear;
+}
+
+/* ── HUD ── */
+#hud {
+  position:fixed; inset:0; z-index:500;
+  pointer-events:none;
+  padding:1.6rem var(--pad);
+  display:flex; flex-wrap:wrap;
+}
+.hud-tl,.hud-tr,.hud-bl,.hud-br {
+  position:absolute;
+  display:flex; flex-direction:column; gap:.2rem;
+  font-family:var(--ff-mono); font-size:.6rem; letter-spacing:.15em;
+}
+.hud-tl { top:4.5rem; left:var(--pad); }
+.hud-tr { top:4.5rem; right:var(--pad); text-align:right; }
+.hud-bl { bottom:1.6rem; left:var(--pad); }
+.hud-br { bottom:1.6rem; right:var(--pad); text-align:right; }
+.hud-label { color:rgba(0,240,255,.7); }
+.hud-sub   { color:rgba(255,255,255,.25); }
+.hud-scanline {
+  width:80px; height:2px;
+  background:linear-gradient(90deg, transparent, var(--ai), transparent);
+  animation:scan 2s linear infinite;
+  margin-left:auto;
+}
+@keyframes scan { from{opacity:0;transform:scaleX(.2)} 50%{opacity:1} to{opacity:0;transform:scaleX(1)} }
+.hud-heartbeat {
+  width:80px; height:14px;
+  animation:hbeat 1.4s ease-in-out infinite;
+}
+.hud-heartbeat svg { width:100%; height:100%; }
+@keyframes hbeat {
+  0%,100%{opacity:.3} 50%{opacity:1}
+}
+@media(max-width:600px){ #hud{ display:none; } }
+
+/* ── ZONE NAV DOTS ── */
+.zone-nav {
+  position:fixed; right:1.4rem; top:50%; transform:translateY(-50%);
+  z-index:600; display:flex; flex-direction:column; gap:.7rem;
+}
+.zone-dot {
+  width:8px; height:8px; border-radius:50%;
+  background:rgba(255,255,255,.18);
+  border:none; cursor:none;
+  transition:background .3s, transform .3s, box-shadow .3s;
+  position:relative;
+}
+.zone-dot::after {
+  content:attr(data-label);
+  position:absolute; right:calc(100% + .7rem); top:50%; transform:translateY(-50%);
+  font-family:var(--ff-mono); font-size:.58rem; letter-spacing:.1em;
+  color:rgba(255,255,255,.4);
+  white-space:nowrap;
+  opacity:0; transition:opacity .2s;
+  pointer-events:none;
+}
+.zone-dot:hover::after { opacity:1; }
+.zone-dot.active {
+  background:var(--ai);
+  box-shadow:0 0 12px var(--ai);
+  transform:scale(1.4);
+}
+@media(max-width:600px){ .zone-nav{ display:none; } }
+
+/* ── MOBILE NAV ── */
+.mnav {
+  position:fixed; inset:0; z-index:9000;
+  background:rgba(2,5,16,.97); backdrop-filter:blur(24px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none;
+  transition:opacity .35s var(--ease);
+}
+.mnav.open { opacity:1; pointer-events:all; }
+.mnav-close {
+  position:absolute; top:1.5rem; right:1.5rem;
+  font-size:1.2rem; color:var(--muted); cursor:none; transition:color .2s;
+}
+.mnav-close:hover{ color:var(--white); }
+.mnav ul{ list-style:none; text-align:center; }
+.mnav li{ margin:1.2rem 0; }
+.mnav a {
+  font-family:var(--ff-head); font-size:2.4rem; letter-spacing:.08em;
+  color:var(--white); transition:color .2s;
+}
+.mnav a:hover{ color:var(--ai); }
+.mnav-cta {
+  display:inline-block; margin-top:.5rem;
+  padding:.5rem 1.8rem; border:1px solid rgba(0,240,255,.4);
+  color:var(--ai) !important; font-size:1.6rem !important;
+}
+
+/* ── TOP NAV ── */
+.topnav {
+  position:fixed; top:0; left:0; right:0; z-index:1000;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.1rem var(--pad);
+  background:rgba(2,5,16,0); backdrop-filter:blur(0px);
+  border-bottom:1px solid transparent;
+  transition:background .4s, backdrop-filter .4s, border-color .4s;
+}
+.topnav.scrolled {
+  background:rgba(2,5,16,.9); backdrop-filter:blur(20px);
+  border-bottom-color:var(--bord);
+}
+.topnav__logo {
+  font-family:var(--ff-head); font-size:1.4rem; letter-spacing:.06em;
+  display:flex; align-items:center; gap:.5rem;
+}
+.topnav__logo em { font-style:normal; color:var(--ai); }
+.topnav__logo sup { font-family:var(--ff-mono); font-size:.55rem; color:var(--muted); vertical-align:super; }
+.logo-pulse {
+  display:inline-block; width:7px; height:7px;
+  border-radius:50%; background:var(--ai);
+  box-shadow:0 0 10px var(--ai);
+  animation:lpulse 2s ease-in-out infinite;
+}
+@keyframes lpulse {
+  0%,100%{box-shadow:0 0 6px var(--ai)} 50%{box-shadow:0 0 20px var(--ai),0 0 40px rgba(0,240,255,.3)}
+}
+.topnav__links {
+  display:flex; gap:2.2rem; list-style:none;
+  font-family:var(--ff-mono); font-size:.7rem; letter-spacing:.1em;
+}
+.topnav__links a {
+  color:var(--muted); transition:color .2s; position:relative;
+}
+.topnav__links a::after {
+  content:''; position:absolute; bottom:-3px; left:0; right:0;
+  height:1px; background:var(--ai);
+  transform:scaleX(0); transform-origin:left;
+  transition:transform .3s var(--ease);
+}
+.topnav__links a:hover      { color:var(--white); }
+.topnav__links a:hover::after { transform:scaleX(1); }
+.topnav__right { display:flex; align-items:center; gap:1rem; }
+.topnav__btn {
+  padding:.5rem 1.3rem;
+  background:rgba(0,240,255,.06); border:1px solid rgba(0,240,255,.3);
+  border-radius:2px; font-family:var(--ff-mono); font-size:.68rem; letter-spacing:.1em;
+  color:var(--ai); transition:background .25s, box-shadow .25s;
+}
+.topnav__btn:hover { background:rgba(0,240,255,.14); box-shadow:0 0 18px rgba(0,240,255,.2); }
+.topnav__burger {
+  display:none; flex-direction:column; gap:5px; padding:4px; cursor:none;
+}
+.topnav__burger span { display:block; width:22px; height:1.5px; background:var(--ai); transition:.3s; }
+
+/* ── BUTTONS ── */
+.btn-primary {
+  display:inline-flex; align-items:center; gap:.5rem;
+  padding:.8rem 2rem;
+  background:var(--bc, var(--ai));
+  color:#020510;
+  font-family:var(--ff-head); font-size:1rem; letter-spacing:.1em;
+  border-radius:2px;
+  box-shadow:0 0 26px rgba(0,240,255,.25);
+  transition:transform .25s, box-shadow .25s;
+  position:relative; overflow:hidden;
+}
+.btn-primary::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+  transform:translateX(-100%) skewX(-20deg);
+  animation:btnshine 3s ease-in-out infinite;
+}
+@keyframes btnshine { 0%,70%{transform:translateX(-100%) skewX(-20deg)} 100%{transform:translateX(140%) skewX(-20deg)} }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 6px 36px rgba(0,240,255,.45); }
+.btn-outline {
+  display:inline-flex; align-items:center; gap:.5rem;
+  padding:.8rem 2rem;
+  border:1px solid rgba(0,240,255,.35); border-radius:2px;
+  color:var(--white); font-family:var(--ff-mono); font-size:.78rem; letter-spacing:.1em;
+  background:rgba(0,240,255,.04);
+  transition:border-color .25s, background .25s;
+}
+.btn-outline:hover { border-color:var(--ai); background:rgba(0,240,255,.1); color:var(--ai); }
+.btn-arrow { transition:transform .2s; }
+.btn-primary:hover .btn-arrow,
+.btn-outline:hover .btn-arrow { transform:translateY(3px); }
+.btn-full { width:100%; justify-content:center; }
+
+/* ── ZONES ── */
+.zone {
+  min-height: 100vh;
+  position: relative; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  padding: 8rem var(--pad) 5rem;
+  overflow: hidden;
+}
+.zone__content {
+  max-width: var(--max-w); width: 100%;
+  margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 5rem; align-items: center;
+}
+.zone__content[data-side="right"] { direction: rtl; }
+.zone__content[data-side="right"] > * { direction: ltr; }
+
+/* Zone backgrounds */
+.zone--hero    { background: linear-gradient(180deg, transparent, rgba(0,240,255,.015) 40%, transparent); }
+.zone--ai      { background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(0,240,255,.04), transparent); }
+.zone--robot   { background: radial-gradient(ellipse 70% 60% at 20% 50%, rgba(255,77,109,.04), transparent); }
+.zone--space   { background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(245,158,11,.04), transparent); }
+.zone--startup { background: radial-gradient(ellipse 70% 60% at 20% 50%, rgba(52,211,153,.04), transparent); }
+.zone--quantum { background: radial-gradient(ellipse 70% 60% at 80% 50%, rgba(167,139,250,.04), transparent); }
+.zone--register { background: var(--bg2); }
+
+/* Hero special */
+.zone--hero .zone__content,
+.register-content {
+  grid-template-columns: 1fr;
+  text-align: center;
+  max-width: 860px;
+}
+
+/* ── HERO ── */
+.hero-overtitle {
+  display:inline-flex; align-items:center; gap:.8rem;
+  font-family:var(--ff-mono); font-size:.65rem; letter-spacing:.2em; color:var(--muted);
+  margin-bottom:2rem;
+}
+.pulse-dot {
+  width:5px; height:5px; border-radius:50%; background:var(--ai);
+  animation:lpulse 2s ease-in-out infinite;
+  display:inline-block;
+}
+.hero-title {
+  font-family:var(--ff-head);
+  font-size:clamp(6rem,18vw,18rem);
+  line-height:.88; letter-spacing:.04em;
+  margin-bottom:1.8rem;
+}
+.hero-title span { display:block; }
+.grad-text {
+  background:linear-gradient(90deg, var(--ai), var(--quantum));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.hero-sub {
+  font-size:1.1rem; line-height:1.7; color:rgba(232,244,255,.5);
+  margin-bottom:2.5rem;
+}
+.hero-ctas {
+  display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;
+  margin-bottom:4rem;
+}
+.hero-stats {
+  display:flex; align-items:center; justify-content:center;
+  gap:2.5rem; flex-wrap:wrap;
+}
+.hstat { text-align:center; }
+.hstat-n {
+  display:block; font-family:var(--ff-head);
+  font-size:clamp(2rem,5vw,3.2rem); letter-spacing:.04em;
+  background:linear-gradient(135deg, var(--white), var(--ai));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  line-height:1;
+}
+.hstat span {
+  display:block; font-family:var(--ff-mono);
+  font-size:.62rem; letter-spacing:.18em; color:var(--muted); margin-top:.3rem;
+}
+.hstat-sep {
+  width:1px; height:40px;
+  background:linear-gradient(to bottom, transparent, var(--bord-hi), transparent);
+}
+.scroll-cue {
+  position:absolute; bottom:2rem; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:.5rem;
+  font-family:var(--ff-mono); font-size:.58rem; letter-spacing:.2em; color:var(--muted);
+}
+.scroll-line {
+  width:1px; height:44px;
+  background:linear-gradient(to bottom, var(--ai), transparent);
+  animation:scrollpulse 1.8s ease-in-out infinite;
+}
+@keyframes scrollpulse { 0%,100%{opacity:1;transform:scaleY(1)} 50%{opacity:.3;transform:scaleY(.5)} }
+
+/* ── ZONE CONTENT COMPONENTS ── */
+.label {
+  font-family:var(--ff-mono); font-size:.68rem; letter-spacing:.2em; color:var(--ai);
+  display:block; margin-bottom:1rem;
+}
+.zone-badge {
+  display:inline-flex; align-items:center; gap:.8rem;
+  padding:.35rem 1rem; border:1px solid rgba(var(--c, 0,240,255),.3);
+  background:rgba(var(--c, 0,240,255),.05); border-radius:100px;
+  margin-bottom:1.5rem;
+}
+.zone-num {
+  font-family:var(--ff-mono); font-size:.65rem; letter-spacing:.12em;
+  color:var(--c, var(--ai)); opacity:.6;
+}
+.zone-tag {
+  font-family:var(--ff-mono); font-size:.65rem; letter-spacing:.18em;
+  color:var(--c, var(--ai));
+}
+.zone-title {
+  font-family:var(--ff-head);
+  font-size:clamp(3rem,7vw,6rem);
+  line-height:.95; letter-spacing:.03em;
+  margin-bottom:1.5rem;
+}
+/* Per-zone gradients */
+.gc--ai      { background:linear-gradient(90deg,var(--ai),#00ffd5); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-style:normal; }
+.gc--robot   { background:linear-gradient(90deg,var(--robot),#ff9a3c); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-style:normal; }
+.gc--space   { background:linear-gradient(90deg,var(--space),#fde68a); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-style:normal; }
+.gc--startup { background:linear-gradient(90deg,var(--startup),#6ee7b7); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-style:normal; }
+.gc--quantum { background:linear-gradient(90deg,var(--quantum),#c4b5fd); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; font-style:normal; }
+
+.zone-desc {
+  font-size:.95rem; line-height:1.75; color:rgba(232,244,255,.5);
+  max-width:480px; margin-bottom:2rem;
+}
+.zone-events {
+  display:flex; flex-direction:column; gap:.9rem; margin-bottom:2rem;
+}
+.zevent {
+  display:flex; align-items:center; gap:1rem;
+  padding:.9rem 1.1rem;
+  background:var(--surf); border:1px solid var(--bord);
+  border-radius:4px; transition:border-color .25s;
+}
+.zevent:hover { border-color:var(--bord-hi); }
+.zevent-icon {
+  width:36px; height:36px; border-radius:50%;
+  background:rgba(var(--c,0,240,255),.1); border:1px solid rgba(var(--c,0,240,255),.3);
+  display:flex; align-items:center; justify-content:center;
+  font-size:.9rem; color:var(--c,var(--ai)); flex-shrink:0;
+}
+.zevent div { display:flex; flex-direction:column; gap:.2rem; }
+.zevent strong { font-size:.88rem; font-weight:500; }
+.zevent span { font-family:var(--ff-mono); font-size:.62rem; letter-spacing:.06em; color:var(--muted); }
+
+/* ── PLANET VISUALS (CSS 3D) ── */
+.zone-visual {
+  display:flex; align-items:center; justify-content:center;
+  padding:2rem;
+}
+.planet-ring-container {
+  position:relative; width:320px; height:320px;
+  display:flex; align-items:center; justify-content:center;
+}
+.planet-core {
+  width:120px; height:120px; border-radius:50%;
+  position:absolute; z-index:2;
+  box-shadow:0 0 60px var(--ai), inset 0 0 30px rgba(0,0,0,.4);
+  animation:corepulse 3s ease-in-out infinite;
+}
+@keyframes corepulse {
+  0%,100%{transform:scale(1)} 50%{transform:scale(1.04)}
+}
+.planet-core--ai      { background:radial-gradient(circle at 35% 35%, #00f0ff, #003d55); box-shadow:0 0 60px rgba(0,240,255,.5), 0 0 120px rgba(0,240,255,.15); }
+.planet-core--robot   { background:radial-gradient(circle at 35% 35%, #ff4d6d, #4a0010); box-shadow:0 0 60px rgba(255,77,109,.5), 0 0 120px rgba(255,77,109,.15); }
+.planet-core--space   { background:radial-gradient(circle at 35% 35%, #f59e0b, #3a2000); box-shadow:0 0 60px rgba(245,158,11,.5), 0 0 120px rgba(245,158,11,.15); }
+.planet-core--startup { background:radial-gradient(circle at 35% 35%, #34d399, #003d25); box-shadow:0 0 60px rgba(52,211,153,.5), 0 0 120px rgba(52,211,153,.15); }
+.planet-core--quantum { background:radial-gradient(circle at 35% 35%, #a78bfa, #1e0048); box-shadow:0 0 60px rgba(167,139,250,.5), 0 0 120px rgba(167,139,250,.15); }
+
+.planet-ring {
+  position:absolute; border-radius:50%;
+  border:1px solid rgba(var(--rc,0,240,255),.25);
+  animation:rspin 12s linear infinite;
+}
+.pr-1 { width:170px; height:170px; animation-duration:8s; }
+.pr-2 {
+  width:230px; height:230px; animation-duration:14s;
+  animation-direction:reverse;
+  border-style:dashed;
+}
+.pr-2::after {
+  content:''; position:absolute; top:-5px; left:50%;
+  width:8px; height:8px; border-radius:50%;
+  background:rgba(var(--rc,0,240,255),1);
+  box-shadow:0 0 10px rgba(var(--rc,0,240,255),1);
+  transform:translateX(-50%);
+}
+.pr-3 {
+  width:300px; height:300px; animation-duration:20s;
+  border-color:rgba(var(--rc,0,240,255),.1);
+}
+.pr-3::before {
+  content:''; position:absolute; bottom:-5px; right:20%;
+  width:6px; height:6px; border-radius:50%;
+  background:rgba(var(--rc,0,240,255),.8);
+  box-shadow:0 0 8px rgba(var(--rc,0,240,255),1);
+}
+@keyframes rspin { to{ transform:rotate(360deg); } }
+
+.planet-node {
+  position:absolute; z-index:3;
+  font-family:var(--ff-mono); font-size:.6rem; letter-spacing:.1em;
+  color:var(--nc, var(--ai));
+  background:var(--surf); border:1px solid rgba(var(--rc,0,240,255),.3);
+  padding:.2rem .55rem; border-radius:2px;
+  animation:nodefloat 3s ease-in-out infinite;
+  box-shadow:0 0 12px rgba(var(--rc,0,240,255),.2);
+}
+.pn-1 { top:5px; left:10px; animation-delay:0s; }
+.pn-2 { top:5px; right:10px; animation-delay:.8s; }
+.pn-3 { bottom:5px; left:10px; animation-delay:1.6s; }
+.pn-4 { bottom:5px; right:10px; animation-delay:2.4s; }
+@keyframes nodefloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+
+/* ── SCROLL REVEAL ── */
+[data-ani] {
+  opacity:0; transform:translateY(32px);
+  transition:opacity .8s var(--ease), transform .8s var(--ease);
+}
+[data-ani].vis { opacity:1; transform:translateY(0); }
+
+/* ── REGISTER ── */
+.zone--register { text-align:center; }
+.register-orbs { position:absolute; inset:0; pointer-events:none; }
+.orb { position:absolute; border-radius:50%; filter:blur(90px); opacity:.16; }
+.o1 { width:500px; height:500px; background:var(--ai);     top:-100px; left:-150px; }
+.o2 { width:400px; height:400px; background:var(--quantum); bottom:-80px; right:-100px; }
+.o3 { width:300px; height:300px; background:var(--startup); top:40%; left:45%; transform:translateX(-50%); opacity:.1; }
+.register-title {
+  font-family:var(--ff-head);
+  font-size:clamp(3rem,9vw,8rem);
+  line-height:.9; letter-spacing:.04em;
+  margin:1rem 0 1.5rem;
+}
+.register-title em {
+  font-style:normal;
+  background:linear-gradient(90deg,var(--ai),var(--startup));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.reg-form {
+  max-width:520px; margin:0 auto;
+  display:flex; flex-direction:column; gap:1rem;
+}
+.reg-form__row { display:grid; grid-template-columns:1fr 1fr; gap:.8rem; }
+.reg-form input,
+.reg-form select {
+  width:100%; padding:.8rem 1.1rem;
+  background:var(--surf); border:1px solid var(--bord);
+  border-radius:2px; font-size:.88rem; color:var(--white);
+  outline:none; transition:border-color .2s; appearance:none;
+}
+.reg-form input:focus,
+.reg-form select:focus { border-color:var(--ai); }
+.reg-form input::placeholder { color:var(--muted); }
+.reg-success {
+  display:none; flex-direction:column; align-items:center;
+  gap:1rem; padding:3rem;
+}
+.reg-success.show { display:flex; }
+.reg-success__icon {
+  width:60px; height:60px; border-radius:50%;
+  background:rgba(0,240,255,.08); border:2px solid var(--ai);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.4rem; color:var(--ai);
+}
+.reg-success h3 { font-family:var(--ff-head); font-size:2rem; letter-spacing:.08em; }
+.reg-success p  { color:rgba(232,244,255,.5); }
+
+/* ── FOOTER ── */
+.footer { background:var(--bg); border-top:1px solid var(--bord); position:relative; z-index:2; }
+.footer__inner {
+  max-width:var(--max-w); margin:0 auto; padding:var(--pad);
+  display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:4rem;
+  padding-top:4rem; padding-bottom:4rem;
+}
+.footer__brand .footer__logo {
+  font-family:var(--ff-head); font-size:1.5rem; letter-spacing:.06em;
+  display:flex; align-items:center; gap:.5rem; margin-bottom:1rem;
+}
+.footer__brand .footer__logo em { font-style:normal; color:var(--ai); }
+.footer__brand .footer__logo sup { font-family:var(--ff-mono); font-size:.55rem; color:var(--muted); }
+.footer__brand p { font-size:.85rem; color:var(--muted); line-height:1.7; max-width:260px; }
+.footer__social { display:flex; gap:.7rem; margin-top:1.5rem; }
+.footer__social a {
+  width:32px; height:32px; border-radius:50%;
+  background:var(--surf); border:1px solid var(--bord);
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--ff-mono); font-size:.62rem; color:var(--muted);
+  transition:border-color .2s, color .2s;
+}
+.footer__social a:hover { border-color:var(--ai); color:var(--ai); }
+.footer__links h4 {
+  font-family:var(--ff-mono); font-size:.62rem; letter-spacing:.2em; color:var(--ai);
+  margin-bottom:1.2rem;
+}
+.footer__links ul { list-style:none; }
+.footer__links li { margin-bottom:.65rem; }
+.footer__links a { font-size:.85rem; color:var(--muted); transition:color .2s; }
+.footer__links a:hover { color:var(--white); }
+.footer__bottom {
+  max-width:var(--max-w); margin:0 auto; padding:0 var(--pad) 2rem;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem;
+  border-top:1px solid var(--bord); padding-top:1.5rem;
+  font-family:var(--ff-mono); font-size:.62rem; letter-spacing:.08em; color:var(--muted);
+}
+.footer__status { display:flex; align-items:center; gap:.5rem; }
+.footer__dot {
+  width:6px; height:6px; border-radius:50%; background:#22c55e;
+  animation:lpulse 2s ease-in-out infinite; box-shadow:0 0 8px #22c55e;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:960px){
+  .topnav__links, .topnav__btn { display:none; }
+  .topnav__burger { display:flex; }
+  .zone__content { grid-template-columns:1fr; gap:3rem; text-align:center; }
+  .zone__content[data-side="right"] { direction:ltr; }
+  .zone-events .zevent { text-align:left; }
+  .zone-desc { max-width:100%; }
+  .planet-ring-container { width:260px; height:260px; }
+  .pr-3 { width:240px; height:240px; }
+  .footer__inner { grid-template-columns:1fr 1fr; gap:2rem; }
+  .footer__brand { grid-column:1/-1; }
+}
+@media(max-width:600px){
+  .hero-stats { gap:1.2rem; }
+  .hstat-sep { width:30px; height:1px; background:var(--bord); }
+  .reg-form__row { grid-template-columns:1fr; }
+  .footer__inner { grid-template-columns:1fr; }
+  .footer__bottom { flex-direction:column; text-align:center; }
+  .hero-ctas { flex-direction:column; align-items:center; }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- CURSOR -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- SCROLL PROGRESS -->
+  <div id="progress-bar"></div>
+
+  <!-- THREE.JS CANVAS -->
+  <canvas id="universe"></canvas>
+
+  <!-- HUD OVERLAY -->
+  <div id="hud" aria-hidden="true">
+    <div class="hud-tl">
+      <span class="hud-label">TECHFEST 30.0</span>
+      <span class="hud-sub" id="hud-zone">ORBIT · ENTRY SEQUENCE</span>
+    </div>
+    <div class="hud-tr">
+      <span class="hud-label" id="hud-coords">0.0000 · 0.0000</span>
+      <span class="hud-sub">COORDINATES</span>
+    </div>
+    <div class="hud-br">
+      <div class="hud-scanline"></div>
+      <span class="hud-sub" id="hud-scroll-pct">0%</span>
+    </div>
+    <div class="hud-bl">
+      <div class="hud-heartbeat">
+        <svg viewBox="0 0 80 20" preserveAspectRatio="none"><polyline points="0,10 10,10 15,2 20,18 25,2 30,18 35,10 80,10" fill="none" stroke="#00f0ff" stroke-width="1.2"/></svg>
+      </div>
+      <span class="hud-sub">SYS NOMINAL</span>
+    </div>
+  </div>
+
+  <!-- ZONE NAV DOTS -->
+  <nav class="zone-nav" id="zone-nav" aria-label="Zones">
+    <button class="zone-dot active" data-zone="0" data-label="Hero" title="Entry"></button>
+    <button class="zone-dot" data-zone="1" data-label="AI Planet" title="AI Planet"></button>
+    <button class="zone-dot" data-zone="2" data-label="Robotics Sphere" title="Robotics Sphere"></button>
+    <button class="zone-dot" data-zone="3" data-label="Space Hub" title="Space Hub"></button>
+    <button class="zone-dot" data-zone="4" data-label="Startup City" title="Startup City"></button>
+    <button class="zone-dot" data-zone="5" data-label="Quantum Core" title="Quantum Core"></button>
+  </nav>
+
+  <!-- MOBILE NAV -->
+  <div class="mnav" id="mnav">
+    <button class="mnav-close" id="mnav-close">✕</button>
+    <ul>
+      <li><a href="#ai-planet"       onclick="closeMnav()">AI Planet</a></li>
+      <li><a href="#robotics-sphere" onclick="closeMnav()">Robotics Sphere</a></li>
+      <li><a href="#space-hub"       onclick="closeMnav()">Space Hub</a></li>
+      <li><a href="#startup-city"    onclick="closeMnav()">Startup City</a></li>
+      <li><a href="#quantum-core"    onclick="closeMnav()">Quantum Core</a></li>
+      <li><a href="#register"        onclick="closeMnav()" class="mnav-cta">Register Now</a></li>
+    </ul>
+  </div>
+
+  <!-- NAV -->
+  <nav class="topnav" id="topnav">
+    <a href="#" class="topnav__logo">
+      <span class="logo-pulse"></span>
+      TECH<em>FEST</em> <sup>30.0</sup>
+    </a>
+    <ul class="topnav__links">
+      <li><a href="#ai-planet">AI Planet</a></li>
+      <li><a href="#robotics-sphere">Robotics</a></li>
+      <li><a href="#space-hub">Space Hub</a></li>
+      <li><a href="#startup-city">Startup City</a></li>
+      <li><a href="#quantum-core">Quantum Core</a></li>
+    </ul>
+    <div class="topnav__right">
+      <a href="#register" class="topnav__btn">Register Free</a>
+      <button class="topnav__burger" id="burger">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       SECTION 0 · HERO
+  ══════════════════════════════════════ -->
+  <section class="zone zone--hero" id="home" data-zone-index="0">
+    <div class="zone__content hero-content">
+      <div class="hero-overtitle" data-ani>
+        <span class="pulse-dot"></span>
+        IIT BOMBAY &nbsp;·&nbsp; NOV 14–16, 2025 &nbsp;·&nbsp; EDITION 30
+        <span class="pulse-dot"></span>
+      </div>
+      <h1 class="hero-title" data-ani>
+        <span>IGNITE</span>
+        <span class="grad-text">THE</span>
+        <span>FUTURE</span>
+      </h1>
+      <p class="hero-sub" data-ani>
+        Asia's largest Science &amp; Technology festival enters its 30th year.<br/>
+        Five worlds. Infinite possibilities.
+      </p>
+      <div class="hero-ctas" data-ani>
+        <a href="#ai-planet" class="btn-primary">
+          Begin Journey <span class="btn-arrow">↓</span>
+        </a>
+        <a href="#register" class="btn-outline">Register Free</a>
+      </div>
+      <div class="hero-stats" data-ani>
+        <div class="hstat"><span class="hstat-n" data-count="150" data-sfx="+">0</span><span>Events</span></div>
+        <div class="hstat-sep"></div>
+        <div class="hstat"><span class="hstat-n" data-count="20" data-sfx="k+">0</span><span>Participants</span></div>
+        <div class="hstat-sep"></div>
+        <div class="hstat"><span class="hstat-n" data-pfx="₹" data-count="2" data-sfx="Cr+">0</span><span>Prize Pool</span></div>
+        <div class="hstat-sep"></div>
+        <div class="hstat"><span class="hstat-n" data-count="45" data-sfx="+">0</span><span>Countries</span></div>
+      </div>
+    </div>
+    <div class="scroll-cue" data-ani>
+      <span>SCROLL TO EXPLORE</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 1 · AI PLANET
+  ══════════════════════════════════════ -->
+  <section class="zone zone--ai" id="ai-planet" data-zone-index="1">
+    <div class="zone__content" data-side="left">
+      <div class="zone-badge" data-ani style="--c:#00f0ff">
+        <span class="zone-num">01</span>
+        <span class="zone-tag">AI PLANET</span>
+      </div>
+      <h2 class="zone-title" data-ani>
+        Intelligence<br/><em class="gc--ai">Unchained</em>
+      </h2>
+      <p class="zone-desc" data-ani>
+        The AI Planet is where algorithms come alive. Deep learning showdowns, NLP marathons, computer vision battles — and keynotes from the engineers rewriting what's possible.
+      </p>
+      <div class="zone-events" data-ani>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#00f0ff">⬡</span>
+          <div>
+            <strong>DeepMind Challenge</strong>
+            <span>48-hr ML marathon · ₹3L prize</span>
+          </div>
+        </div>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#00f0ff">◈</span>
+          <div>
+            <strong>NLP Wars</strong>
+            <span>Language model hackathon · ₹1.5L</span>
+          </div>
+        </div>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#00f0ff">⌬</span>
+          <div>
+            <strong>Vision Quest</strong>
+            <span>Computer vision competition · ₹2L</span>
+          </div>
+        </div>
+      </div>
+      <a href="#register" class="btn-primary" data-ani style="--bc:#00f0ff">Explore AI Planet →</a>
+    </div>
+    <div class="zone-visual zone-visual--ai" data-ani>
+      <div class="planet-ring-container">
+        <div class="planet-core planet-core--ai"></div>
+        <div class="planet-ring pr-1"></div>
+        <div class="planet-ring pr-2"></div>
+        <div class="planet-ring pr-3"></div>
+        <div class="planet-node pn-1">ML</div>
+        <div class="planet-node pn-2">NLP</div>
+        <div class="planet-node pn-3">CV</div>
+        <div class="planet-node pn-4">RL</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 2 · ROBOTICS SPHERE
+  ══════════════════════════════════════ -->
+  <section class="zone zone--robot" id="robotics-sphere" data-zone-index="2">
+    <div class="zone__content" data-side="right">
+      <div class="zone-badge" data-ani style="--c:#ff4d6d">
+        <span class="zone-num">02</span>
+        <span class="zone-tag">ROBOTICS SPHERE</span>
+      </div>
+      <h2 class="zone-title" data-ani>
+        Metal &amp; Motion<br/><em class="gc--robot">Evolved</em>
+      </h2>
+      <p class="zone-desc" data-ani>
+        Inside the Robotics Sphere, machines fight, navigate, and think. Watch teams pour 48 sleepless hours into bots that push the edge of what silicon and steel can do.
+      </p>
+      <div class="zone-events" data-ani>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#ff4d6d">⬡</span>
+          <div><strong>Robocon</strong><span>Asia's top robotics battle · ₹5L</span></div>
+        </div>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#ff4d6d">◈</span>
+          <div><strong>Maze Runner</strong><span>Autonomous navigation · ₹1.8L</span></div>
+        </div>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#ff4d6d">⌬</span>
+          <div><strong>BotWars</strong><span>Combat robotics arena · ₹2.5L</span></div>
+        </div>
+      </div>
+      <a href="#register" class="btn-primary" data-ani style="--bc:#ff4d6d">Explore Robotics →</a>
+    </div>
+    <div class="zone-visual zone-visual--robot" data-ani>
+      <div class="planet-ring-container">
+        <div class="planet-core planet-core--robot"></div>
+        <div class="planet-ring pr-1" style="--rc:255,77,109"></div>
+        <div class="planet-ring pr-2" style="--rc:255,77,109"></div>
+        <div class="planet-ring pr-3" style="--rc:255,77,109"></div>
+        <div class="planet-node pn-1" style="--nc:#ff4d6d">ARM</div>
+        <div class="planet-node pn-2" style="--nc:#ff4d6d">ACT</div>
+        <div class="planet-node pn-3" style="--nc:#ff4d6d">NAV</div>
+        <div class="planet-node pn-4" style="--nc:#ff4d6d">PWR</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 3 · SPACE HUB
+  ══════════════════════════════════════ -->
+  <section class="zone zone--space" id="space-hub" data-zone-index="3">
+    <div class="zone__content" data-side="left">
+      <div class="zone-badge" data-ani style="--c:#f59e0b">
+        <span class="zone-num">03</span>
+        <span class="zone-tag">SPACE HUB</span>
+      </div>
+      <h2 class="zone-title" data-ani>
+        Beyond the<br/><em class="gc--space">Atmosphere</em>
+      </h2>
+      <p class="zone-desc" data-ani>
+        The Space Hub bridges Earth's engineers with the cosmos. Aeromodelling, satellite design, orbital mechanics challenges — and keynotes from the people actually going there.
+      </p>
+      <div class="zone-events" data-ani>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#f59e0b">△</span>
+          <div><strong>Aeromodelling</strong><span>Flight precision challenge · ₹4L</span></div>
+        </div>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#f59e0b">◈</span>
+          <div><strong>Satellite Design</strong><span>CubeSat engineering · ₹2L</span></div>
+        </div>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#f59e0b">⬡</span>
+          <div><strong>Rocketry</strong><span>Model rocket launch competition · ₹3L</span></div>
+        </div>
+      </div>
+      <a href="#register" class="btn-primary" data-ani style="--bc:#f59e0b">Explore Space Hub →</a>
+    </div>
+    <div class="zone-visual zone-visual--space" data-ani>
+      <div class="planet-ring-container">
+        <div class="planet-core planet-core--space"></div>
+        <div class="planet-ring pr-1" style="--rc:245,158,11"></div>
+        <div class="planet-ring pr-2" style="--rc:245,158,11"></div>
+        <div class="planet-ring pr-3" style="--rc:245,158,11"></div>
+        <div class="planet-node pn-1" style="--nc:#f59e0b">ORB</div>
+        <div class="planet-node pn-2" style="--nc:#f59e0b">SAT</div>
+        <div class="planet-node pn-3" style="--nc:#f59e0b">AOE</div>
+        <div class="planet-node pn-4" style="--nc:#f59e0b">RKT</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 4 · STARTUP CITY
+  ══════════════════════════════════════ -->
+  <section class="zone zone--startup" id="startup-city" data-zone-index="4">
+    <div class="zone__content" data-side="right">
+      <div class="zone-badge" data-ani style="--c:#34d399">
+        <span class="zone-num">04</span>
+        <span class="zone-tag">STARTUP CITY</span>
+      </div>
+      <h2 class="zone-title" data-ani>
+        Ideas Into<br/><em class="gc--startup">Empires</em>
+      </h2>
+      <p class="zone-desc" data-ani>
+        Startup City is the beating economic heart of Techfest. Pitch real investors. Meet co-founders. Launch your MVP. The next unicorn begins its story here.
+      </p>
+      <div class="zone-events" data-ani>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#34d399">⌬</span>
+          <div><strong>Startup Sprint</strong><span>72-hr build challenge · ₹3.5L</span></div>
+        </div>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#34d399">⬡</span>
+          <div><strong>VC Pitch Finals</strong><span>Real investors · Real funding</span></div>
+        </div>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#34d399">◈</span>
+          <div><strong>Expo Showcase</strong><span>Startup stalls &amp; demos · Free entry</span></div>
+        </div>
+      </div>
+      <a href="#register" class="btn-primary" data-ani style="--bc:#34d399">Explore Startup City →</a>
+    </div>
+    <div class="zone-visual zone-visual--startup" data-ani>
+      <div class="planet-ring-container">
+        <div class="planet-core planet-core--startup"></div>
+        <div class="planet-ring pr-1" style="--rc:52,211,153"></div>
+        <div class="planet-ring pr-2" style="--rc:52,211,153"></div>
+        <div class="planet-ring pr-3" style="--rc:52,211,153"></div>
+        <div class="planet-node pn-1" style="--nc:#34d399">MVP</div>
+        <div class="planet-node pn-2" style="--nc:#34d399">VC$</div>
+        <div class="planet-node pn-3" style="--nc:#34d399">GTM</div>
+        <div class="planet-node pn-4" style="--nc:#34d399">IPO</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       SECTION 5 · QUANTUM CORE
+  ══════════════════════════════════════ -->
+  <section class="zone zone--quantum" id="quantum-core" data-zone-index="5">
+    <div class="zone__content" data-side="left">
+      <div class="zone-badge" data-ani style="--c:#a78bfa">
+        <span class="zone-num">05</span>
+        <span class="zone-tag">QUANTUM CORE</span>
+      </div>
+      <h2 class="zone-title" data-ani>
+        Reality at Its<br/><em class="gc--quantum">Deepest Level</em>
+      </h2>
+      <p class="zone-desc" data-ani>
+        The Quantum Core goes where classical physics ends. Cryptography, qubit programming, quantum chemistry — guarded by keynotes from researchers who talk in superpositions.
+      </p>
+      <div class="zone-events" data-ani>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#a78bfa">⊛</span>
+          <div><strong>QCrypt Challenge</strong><span>Quantum cryptography · ₹2L</span></div>
+        </div>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#a78bfa">⬡</span>
+          <div><strong>Qubit Olympics</strong><span>Programming quantum computers · ₹2.5L</span></div>
+        </div>
+        <div class="zevent">
+          <span class="zevent-icon" style="--c:#a78bfa">◈</span>
+          <div><strong>Q-Sim Lab</strong><span>Quantum simulation workshop · Free</span></div>
+        </div>
+      </div>
+      <a href="#register" class="btn-primary" data-ani style="--bc:#a78bfa">Explore Quantum Core →</a>
+    </div>
+    <div class="zone-visual zone-visual--quantum" data-ani>
+      <div class="planet-ring-container">
+        <div class="planet-core planet-core--quantum"></div>
+        <div class="planet-ring pr-1" style="--rc:167,139,250"></div>
+        <div class="planet-ring pr-2" style="--rc:167,139,250"></div>
+        <div class="planet-ring pr-3" style="--rc:167,139,250"></div>
+        <div class="planet-node pn-1" style="--nc:#a78bfa">QBT</div>
+        <div class="planet-node pn-2" style="--nc:#a78bfa">ENT</div>
+        <div class="planet-node pn-3" style="--nc:#a78bfa">SUP</div>
+        <div class="planet-node pn-4" style="--nc:#a78bfa">EQC</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       REGISTER
+  ══════════════════════════════════════ -->
+  <section class="zone zone--register" id="register" data-zone-index="6">
+    <div class="register-orbs" aria-hidden="true">
+      <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+    </div>
+    <div class="zone__content register-content">
+      <p class="label" data-ani>// JOIN THE MISSION</p>
+      <h2 class="register-title" data-ani>
+        Ready to Enter<br/><em>All Five Worlds?</em>
+      </h2>
+      <p class="zone-desc" data-ani style="margin:0 auto 2.5rem;text-align:center;max-width:460px;">
+        Free entry. All zones, all events, all speakers. Accommodation for outstation participants.
+      </p>
+      <form class="reg-form" id="reg-form" data-ani>
+        <div class="reg-form__row">
+          <input type="text"  name="name"  placeholder="Your Name"    required/>
+          <input type="email" name="email" placeholder="Email Address" required/>
+        </div>
+        <select name="zone">
+          <option value="">Primary Zone of Interest</option>
+          <option>AI Planet</option>
+          <option>Robotics Sphere</option>
+          <option>Space Hub</option>
+          <option>Startup City</option>
+          <option>Quantum Core</option>
+          <option>All Zones</option>
+        </select>
+        <button type="submit" class="btn-primary btn-full">
+          Secure My Spot <span class="btn-arrow">→</span>
+        </button>
+      </form>
+      <div class="reg-success" id="reg-success">
+        <div class="reg-success__icon">✓</div>
+        <h3>You're In The Universe!</h3>
+        <p>Check your email for confirmation &amp; zone entry codes.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════ -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__brand">
+        <div class="footer__logo">
+          <span class="logo-pulse"></span>
+          TECH<em>FEST</em> <sup>30.0</sup>
+        </div>
+        <p>Asia's largest Science &amp; Technology Festival, 30th edition. IIT Bombay, November 2025.</p>
+        <div class="footer__social">
+          <a href="#">IG</a><a href="#">X</a><a href="#">LI</a><a href="#">YT</a>
+        </div>
+      </div>
+      <div class="footer__links">
+        <h4>Zones</h4>
+        <ul>
+          <li><a href="#ai-planet">AI Planet</a></li>
+          <li><a href="#robotics-sphere">Robotics Sphere</a></li>
+          <li><a href="#space-hub">Space Hub</a></li>
+          <li><a href="#startup-city">Startup City</a></li>
+          <li><a href="#quantum-core">Quantum Core</a></li>
+        </ul>
+      </div>
+      <div class="footer__links">
+        <h4>Info</h4>
+        <ul>
+          <li><a href="#">About Techfest</a></li>
+          <li><a href="#">Speakers</a></li>
+          <li><a href="#">Schedule</a></li>
+          <li><a href="#">Media Kit</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer__links">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms &amp; Conditions</a></li>
+          <li><a href="#">Code of Conduct</a></li>
+          <li><a href="#">Refund Policy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2025 Techfest IIT Bombay · All rights reserved · Edition 30</span>
+      <span class="footer__status"><span class="footer__dot"></span>Registrations Open</span>
+    </div>
+  </footer>
+
+  <!-- Three.js CDN — works on GitHub Pages -->
+  
+  
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+/**
+ * TECHFEST 30.0 — THREE.JS UNIVERSE
+ * 5 zone planets + scroll-driven camera + neon bloom + star field
+ * GitHub Pages compatible (Three.js r128 from CDN)
+ */
+
+(function () {
+  'use strict';
+
+  if (typeof THREE === 'undefined') return;
+
+  /* ─── SETUP ─── */
+  const canvas   = document.getElementById('universe');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 2000);
+
+  /* ─── ZONE PLANET DEFINITIONS ─── */
+  // Each planet sits along the Z axis. Camera flies from z=0 toward -1400
+  const ZONES = [
+    { name: 'Hero',            z:   0,  color: 0x00f0ff, hex: '#00f0ff',  r: 0 },       // no planet at hero
+    { name: 'AI Planet',       z: -240, color: 0x00f0ff, hex: '#00f0ff',  r: 28 },
+    { name: 'Robotics Sphere', z: -480, color: 0xff4d6d, hex: '#ff4d6d',  r: 32 },
+    { name: 'Space Hub',       z: -720, color: 0xf59e0b, hex: '#f59e0b',  r: 26 },
+    { name: 'Startup City',    z: -960, color: 0x34d399, hex: '#34d399',  r: 30 },
+    { name: 'Quantum Core',    z:-1200, color: 0xa78bfa, hex: '#a78bfa',  r: 34 },
+  ];
+
+  // Planets stored here after creation
+  const planets = [];
+
+  /* ─── HELPERS ─── */
+  function hexToRgb(hex) {
+    const r = parseInt(hex.slice(1,3),16)/255;
+    const g = parseInt(hex.slice(3,5),16)/255;
+    const b = parseInt(hex.slice(5,7),16)/255;
+    return { r, g, b };
+  }
+
+  /* ─── STAR FIELD ─── */
+  (function buildStars() {
+    const COUNT  = 5000;
+    const geo    = new THREE.BufferGeometry();
+    const pos    = new Float32Array(COUNT * 3);
+    const col    = new Float32Array(COUNT * 3);
+    const sizes  = new Float32Array(COUNT);
+
+    for (let i = 0; i < COUNT; i++) {
+      pos[i*3]   = (Math.random() - 0.5) * 1400;
+      pos[i*3+1] = (Math.random() - 0.5) * 800;
+      pos[i*3+2] = Math.random() * -1600 + 100;
+
+      // Tint stars cyan or white
+      const t = Math.random();
+      col[i*3]   = t > 0.9 ? 0.0 : 0.75;
+      col[i*3+1] = t > 0.9 ? 0.9 : 0.85;
+      col[i*3+2] = t > 0.9 ? 1.0 : 1.0;
+
+      sizes[i] = Math.random() * 1.6 + 0.3;
+    }
+
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color',    new THREE.BufferAttribute(col, 3));
+    geo.setAttribute('size',     new THREE.BufferAttribute(sizes, 1));
+
+    const mat = new THREE.PointsMaterial({
+      size: 0.7, vertexColors: true,
+      transparent: true, opacity: 0.85,
+      sizeAttenuation: true,
+    });
+
+    scene.add(new THREE.Points(geo, mat));
+  })();
+
+  /* ─── NEBULA CLOUDS ─── */
+  (function buildNebula() {
+    const colors = [0x001a3a, 0x0a001a, 0x001a12, 0x1a000a];
+    const zPositions = [-200, -500, -750, -1100];
+
+    zPositions.forEach((zp, idx) => {
+      const geo = new THREE.BufferGeometry();
+      const count = 600;
+      const pos   = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        const r = 60 + Math.random() * 100;
+        const a = Math.random() * Math.PI * 2;
+        pos[i*3]   = Math.cos(a) * r * (0.5 + Math.random() * 0.5);
+        pos[i*3+1] = Math.sin(a) * r * 0.4;
+        pos[i*3+2] = zp + (Math.random() - 0.5) * 80;
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const mat = new THREE.PointsMaterial({
+        size: 2.5, color: colors[idx],
+        transparent: true, opacity: 0.25, sizeAttenuation: true,
+      });
+      scene.add(new THREE.Points(geo, mat));
+    });
+  })();
+
+  /* ─── BUILD PLANETS ─── */
+  ZONES.forEach((z, idx) => {
+    if (idx === 0) { planets.push(null); return; } // no planet for hero zone
+
+    const group = new THREE.Group();
+    group.position.set(
+      (idx % 2 === 0 ? -40 : 40),   // alternate left/right like the HTML sections
+      (Math.random() - 0.5) * 10,
+      z.z
+    );
+    scene.add(group);
+
+    const rgb = hexToRgb(z.hex);
+
+    // ── Core sphere ──
+    const coreGeo = new THREE.SphereGeometry(z.r, 32, 32);
+    const coreMat = new THREE.MeshBasicMaterial({ color: z.color, transparent: true, opacity: 0.15 });
+    const core    = new THREE.Mesh(coreGeo, coreMat);
+    group.add(core);
+
+    // ── Wireframe over core ──
+    const wireGeo = new THREE.IcosahedronGeometry(z.r, 1);
+    const wireMat = new THREE.MeshBasicMaterial({ color: z.color, wireframe: true, transparent: true, opacity: 0.25 });
+    group.add(new THREE.Mesh(wireGeo, wireMat));
+
+    // ── Glow halo (large transparent sphere) ──
+    const haloGeo = new THREE.SphereGeometry(z.r * 1.8, 16, 16);
+    const haloMat = new THREE.MeshBasicMaterial({ color: z.color, transparent: true, opacity: 0.04, side: THREE.BackSide });
+    group.add(new THREE.Mesh(haloGeo, haloMat));
+
+    // ── Orbiting rings ──
+    [1.55, 2.1, 2.7].forEach((scale, ri) => {
+      const ringGeo = new THREE.TorusGeometry(z.r * scale, 0.5, 8, 80);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: z.color, transparent: true,
+        opacity: 0.12 + ri * 0.04,
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.x = Math.PI / 4 + ri * 0.3;
+      ring.rotation.z = ri * 0.5;
+      ring.userData.rotSpeed = (ri % 2 === 0 ? 1 : -1) * (0.003 + ri * 0.001);
+      group.add(ring);
+    });
+
+    // ── Orbiting satellite dots ──
+    [0, Math.PI/2, Math.PI, Math.PI*1.5].forEach((startAngle, si) => {
+      const dotGeo = new THREE.SphereGeometry(0.8, 6, 6);
+      const dotMat = new THREE.MeshBasicMaterial({ color: z.color });
+      const dot = new THREE.Mesh(dotGeo, dotMat);
+      const orbitR = z.r * 2.2 + si * 4;
+      dot.userData = {
+        orbitR, orbitSpeed: 0.4 + si * 0.15,
+        orbitAngle: startAngle,
+        orbitTiltX: si * 0.4,
+      };
+      group.add(dot);
+    });
+
+    // ── Particle cloud around planet ──
+    const pGeo = new THREE.BufferGeometry();
+    const pCount = 300;
+    const pPos   = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      const r = z.r * 2 + Math.random() * z.r * 2;
+      const theta = Math.random() * Math.PI * 2;
+      const phi   = Math.random() * Math.PI;
+      pPos[i*3]   = r * Math.sin(phi) * Math.cos(theta);
+      pPos[i*3+1] = r * Math.sin(phi) * Math.sin(theta) * 0.4;
+      pPos[i*3+2] = r * Math.cos(phi);
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({ color: z.color, size: 0.5, transparent: true, opacity: 0.4 });
+    group.add(new THREE.Points(pGeo, pMat));
+
+    planets.push(group);
+  });
+
+  /* ─── NEON BLOOM PARTICLES (post-hero path lines) ─── */
+  (function buildPathLines() {
+    // Create faint connecting lines between planet positions
+    for (let i = 1; i < ZONES.length - 1; i++) {
+      const from = ZONES[i];
+      const to   = ZONES[i+1];
+      const points = [];
+      for (let t = 0; t <= 1; t += 0.05) {
+        points.push(new THREE.Vector3(
+          THREE.MathUtils.lerp(from.x || (i%2===0?-40:40), to.x || ((i+1)%2===0?-40:40), t),
+          0,
+          THREE.MathUtils.lerp(from.z, to.z, t)
+        ));
+      }
+      const geo  = new THREE.BufferGeometry().setFromPoints(points);
+      const mat  = new THREE.LineBasicMaterial({ color: ZONES[i].color, transparent: true, opacity: 0.06 });
+      scene.add(new THREE.Line(geo, mat));
+    }
+  })();
+
+  /* ─── CAMERA PATH ─── */
+  // Camera flies from z=120 to z=-1300 as user scrolls
+  const CAM_START_Z  = 120;
+  const CAM_END_Z    = -1300;
+  const CAM_START_Y  = 0;
+
+  camera.position.set(0, 0, CAM_START_Z);
+
+  /* ─── MOUSE PARALLAX ─── */
+  let mouseX = 0, mouseY = 0;
+  let camTargetX = 0, camTargetY = 0;
+  let camCurrentX = 0, camCurrentY = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = (e.clientX / window.innerWidth  - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  /* ─── SCROLL TRACKING ─── */
+  let scrollProgress = 0; // 0 → 1
+
+  window.addEventListener('scroll', () => {
+    const maxScroll = document.body.scrollHeight - window.innerHeight;
+    scrollProgress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+  });
+
+  /* ─── RESIZE ─── */
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  /* ─── ZONE TRACKING (for HUD + cursor colour) ─── */
+  const zoneColors = ['#00f0ff', '#00f0ff', '#ff4d6d', '#f59e0b', '#34d399', '#a78bfa'];
+  let lastZoneIdx = 0;
+
+  function getCurrentZone() {
+    // Map scroll 0→1 to zone index 0→5
+    const raw = scrollProgress * (ZONES.length - 1);
+    return Math.min(Math.floor(raw), ZONES.length - 1);
+  }
+
+  /* ─── ANIMATE ─── */
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const t   = clock.getElapsedTime();
+    const dt  = clock.getDelta ? 0.016 : 0.016;
+
+    // ── Camera z position driven by scroll ──
+    const targetZ = CAM_START_Z + scrollProgress * (CAM_END_Z - CAM_START_Z);
+    camera.position.z += (targetZ - camera.position.z) * 0.07;
+
+    // ── Mouse parallax (subtle X/Y drift) ──
+    camTargetX =  mouseX * 18;
+    camTargetY = -mouseY * 10;
+    camCurrentX += (camTargetX - camCurrentX) * 0.05;
+    camCurrentY += (camTargetY - camCurrentY) * 0.05;
+    camera.position.x += (camCurrentX - camera.position.x) * 0.06;
+    camera.position.y += (camCurrentY - camera.position.y) * 0.06;
+
+    // ── Camera always looks slightly forward (into the scene) ──
+    camera.lookAt(new THREE.Vector3(camCurrentX * 0.2, camCurrentY * 0.2, camera.position.z - 200));
+
+    // ── Animate planets ──
+    planets.forEach((group, idx) => {
+      if (!group) return;
+
+      // Slow global rotation
+      group.rotation.y = t * 0.08 * (idx % 2 === 0 ? 1 : -1);
+      group.rotation.x = Math.sin(t * 0.04 + idx) * 0.05;
+
+      // Float up and down
+      group.position.y = Math.sin(t * 0.3 + idx * 1.2) * 6;
+
+      // Animate rings
+      group.children.forEach((child) => {
+        if (child.userData.rotSpeed !== undefined) {
+          child.rotation.z += child.userData.rotSpeed;
+          child.rotation.y += child.userData.rotSpeed * 0.5;
+        }
+        // Orbital dots
+        if (child.userData.orbitR !== undefined) {
+          child.userData.orbitAngle += child.userData.orbitSpeed * 0.012;
+          const a = child.userData.orbitAngle;
+          const r = child.userData.orbitR;
+          child.position.x = Math.cos(a) * r;
+          child.position.y = Math.sin(a) * r * 0.25;
+          child.position.z = Math.sin(a + child.userData.orbitTiltX) * r * 0.4;
+        }
+      });
+
+      // Neon glow pulse: scale halo based on distance to camera
+      const dist = Math.abs(camera.position.z - group.position.z);
+      const proximity = Math.max(0, 1 - dist / 180); // 0→1 as camera approaches
+      // Boost halo opacity when close
+      const halo = group.children.find(c => c.geometry && c.geometry.type === 'SphereGeometry' && c.material.side === THREE.BackSide);
+      if (halo) {
+        halo.material.opacity = 0.04 + proximity * 0.12;
+        halo.scale.setScalar(1 + proximity * 0.4 + Math.sin(t * 2) * 0.03 * proximity);
+      }
+    });
+
+    // ── Update zone indicator ──
+    const currentZone = getCurrentZone();
+    if (currentZone !== lastZoneIdx) {
+      lastZoneIdx = currentZone;
+      // Update cursor colour
+      const cDot  = document.getElementById('cursor-dot');
+      const cRing = document.getElementById('cursor-ring');
+      const col   = zoneColors[currentZone] || '#00f0ff';
+      if (cDot)  cDot.style.background   = col;
+      if (cRing) cRing.style.borderColor = col.replace(')', ', 0.4)').replace('rgb', 'rgba');
+      // Update zone nav dot
+      document.querySelectorAll('.zone-dot').forEach((d, i) => d.classList.toggle('active', i === currentZone));
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  /* ─── EXPOSE scroll progress for main.js HUD ─── */
+  window._tfScrollProgress = () => scrollProgress;
+  window._tfCurrentZone    = () => getCurrentZone();
+
+})();
+
+  </script>
+  <script>
+/**
+ * TECHFEST 30.0 — MAIN.JS
+ * Cursor · HUD · Scroll reveal · Counters · Tabs · Filter · Form
+ */
+
+(function () {
+  'use strict';
+
+  /* ════════════════════════════════════════
+     CURSOR
+  ════════════════════════════════════════ */
+  const dot  = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+
+  let mx = -200, my = -200;
+  let rx = -200, ry = -200;
+
+  document.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; });
+
+  (function moveCursor() {
+    requestAnimationFrame(moveCursor);
+    rx += (mx - rx) * 0.14;
+    ry += (my - ry) * 0.14;
+    if (dot)  { dot.style.left  = mx + 'px'; dot.style.top  = my + 'px'; }
+    if (ring) { ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; }
+  })();
+
+  document.querySelectorAll('a, button, input, select, textarea, .zevent, .zone-dot').forEach(el => {
+    el.addEventListener('mouseenter', () => document.body.classList.add('hov'));
+    el.addEventListener('mouseleave', () => document.body.classList.remove('hov'));
+  });
+
+  /* ════════════════════════════════════════
+     SCROLL PROGRESS BAR
+  ════════════════════════════════════════ */
+  const progressBar = document.getElementById('progress-bar');
+  window.addEventListener('scroll', () => {
+    const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+    if (progressBar) progressBar.style.width = pct + '%';
+  });
+
+  /* ════════════════════════════════════════
+     NAV SCROLL CLASS
+  ════════════════════════════════════════ */
+  const topnav = document.getElementById('topnav');
+  window.addEventListener('scroll', () => {
+    if (topnav) topnav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* ════════════════════════════════════════
+     MOBILE NAV
+  ════════════════════════════════════════ */
+  const burger = document.getElementById('burger');
+  const mnav   = document.getElementById('mnav');
+  const mclose = document.getElementById('mnav-close');
+
+  if (burger) burger.addEventListener('click', () => mnav.classList.toggle('open'));
+  if (mclose) mclose.addEventListener('click', () => mnav.classList.remove('open'));
+
+  window.closeMnav = () => { if (mnav) mnav.classList.remove('open'); };
+
+  /* ════════════════════════════════════════
+     HUD UPDATER
+  ════════════════════════════════════════ */
+  const hudZone   = document.getElementById('hud-zone');
+  const hudCoords = document.getElementById('hud-coords');
+  const hudPct    = document.getElementById('hud-scroll-pct');
+
+  const zoneNames = [
+    'ORBIT · ENTRY SEQUENCE',
+    'AI PLANET · SECTOR 01',
+    'ROBOTICS SPHERE · SECTOR 02',
+    'SPACE HUB · SECTOR 03',
+    'STARTUP CITY · SECTOR 04',
+    'QUANTUM CORE · SECTOR 05',
+  ];
+  let lastZone = -1;
+
+  function updateHUD() {
+    const pct     = window.scrollY / Math.max(1, document.body.scrollHeight - window.innerHeight);
+    const zoneIdx = typeof window._tfCurrentZone === 'function' ? window._tfCurrentZone() : 0;
+
+    if (hudPct)    hudPct.textContent    = Math.round(pct * 100) + '%';
+    if (hudCoords) hudCoords.textContent =
+      (pct * 90 - 45).toFixed(4) + ' · ' + (pct * 180 - 90).toFixed(4);
+
+    if (hudZone && zoneIdx !== lastZone) {
+      lastZone = zoneIdx;
+      hudZone.textContent = zoneNames[zoneIdx] || zoneNames[0];
+    }
+  }
+  window.addEventListener('scroll', updateHUD);
+  updateHUD();
+
+  /* ════════════════════════════════════════
+     ZONE NAV DOT CLICK → SMOOTH SCROLL
+  ════════════════════════════════════════ */
+  const zoneTargets = ['#home', '#ai-planet', '#robotics-sphere', '#space-hub', '#startup-city', '#quantum-core'];
+  document.querySelectorAll('.zone-dot').forEach((dot, i) => {
+    dot.addEventListener('click', () => {
+      const target = document.querySelector(zoneTargets[i]);
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  /* ════════════════════════════════════════
+     SCROLL REVEAL  [data-ani]
+  ════════════════════════════════════════ */
+  const aniEls = document.querySelectorAll('[data-ani]');
+
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const siblings = Array.from(entry.target.parentElement.querySelectorAll('[data-ani]'));
+      const idx = siblings.indexOf(entry.target);
+      setTimeout(() => entry.target.classList.add('vis'), idx * 100);
+      revealObs.unobserve(entry.target);
+    });
+  }, { threshold: 0.1 });
+
+  aniEls.forEach(el => revealObs.observe(el));
+
+  /* ════════════════════════════════════════
+     SCROLL REVEAL  [data-scroll-reveal]  (used in showcase section)
+  ════════════════════════════════════════ */
+  // Re-use same observer pattern for data-scroll-reveal if they exist in future
+  document.querySelectorAll('[data-scroll-reveal]').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(28px)';
+    el.style.transition = 'opacity .75s cubic-bezier(0.16,1,0.3,1), transform .75s cubic-bezier(0.16,1,0.3,1)';
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.style.opacity = '1';
+          e.target.style.transform = 'translateY(0)';
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    obs.observe(el);
+  });
+
+  /* ════════════════════════════════════════
+     HERO TITLE STAGGER (runs on load)
+  ════════════════════════════════════════ */
+  (function heroAnimate() {
+    const spans = document.querySelectorAll('.hero-title span');
+    spans.forEach((span, i) => {
+      span.style.opacity = '0';
+      span.style.transform = 'translateY(60px) skewY(4deg)';
+      span.style.display = 'block';
+      span.style.transition = 'opacity .9s cubic-bezier(0.16,1,0.3,1), transform .9s cubic-bezier(0.16,1,0.3,1)';
+      setTimeout(() => {
+        span.style.opacity = '1';
+        span.style.transform = 'translateY(0) skewY(0)';
+      }, 300 + i * 160);
+    });
+
+    const els = document.querySelectorAll('.hero-overtitle, .hero-sub, .hero-ctas, .hero-stats, .scroll-cue');
+    els.forEach((el, i) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity .7s cubic-bezier(0.16,1,0.3,1), transform .7s cubic-bezier(0.16,1,0.3,1)';
+      setTimeout(() => {
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      }, 200 + i * 160);
+    });
+  })();
+
+  /* ════════════════════════════════════════
+     COUNTER ANIMATIONS
+  ════════════════════════════════════════ */
+  const counterEls = document.querySelectorAll('[data-count]');
+
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el      = entry.target;
+      const target  = parseFloat(el.dataset.count);
+      const pfx     = el.dataset.pfx  || '';
+      const sfx     = el.dataset.sfx  || '';
+      const dur     = 1800;
+      const start   = performance.now();
+
+      (function tick(now) {
+        const elapsed  = now - start;
+        const progress = Math.min(elapsed / dur, 1);
+        const ease     = 1 - Math.pow(1 - progress, 3);
+        const val      = ease * target;
+        el.textContent = pfx + (target < 10 ? val.toFixed(1) : Math.floor(val).toLocaleString()) + sfx;
+        if (progress < 1) requestAnimationFrame(tick);
+        else el.textContent = pfx + target + sfx;
+      })(performance.now());
+
+      counterObs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+
+  counterEls.forEach(el => counterObs.observe(el));
+
+  /* ════════════════════════════════════════
+     3D TILT ON ZONE EVENTS
+  ════════════════════════════════════════ */
+  document.querySelectorAll('.zevent').forEach(card => {
+    card.addEventListener('mousemove', (e) => {
+      const r  = card.getBoundingClientRect();
+      const cx = r.left + r.width  / 2;
+      const cy = r.top  + r.height / 2;
+      const dx = (e.clientX - cx) / (r.width  / 2);
+      const dy = (e.clientY - cy) / (r.height / 2);
+      card.style.transform = `perspective(400px) rotateX(${-dy * 5}deg) rotateY(${dx * 6}deg) translateZ(4px)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+      card.style.transition = 'transform .5s cubic-bezier(0.16,1,0.3,1)';
+      setTimeout(() => card.style.transition = '', 500);
+    });
+  });
+
+  /* ════════════════════════════════════════
+     SCHEDULE TABS
+  ════════════════════════════════════════ */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const day = btn.dataset.day;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.schedule__panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const panel = document.querySelector(`[data-day-panel="${day}"]`);
+      if (panel) panel.classList.add('active');
+    });
+  });
+
+  /* ════════════════════════════════════════
+     EVENT FILTER BUTTONS
+  ════════════════════════════════════════ */
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const filter = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.querySelectorAll('.ecard').forEach(card => {
+        const cat = card.dataset.category || '';
+        if (filter === 'all' || cat === filter) {
+          card.style.display = '';
+          card.classList.remove('hidden');
+        } else {
+          card.style.display = 'none';
+          card.classList.add('hidden');
+        }
+      });
+    });
+  });
+
+  /* ════════════════════════════════════════
+     REGISTER FORM
+  ════════════════════════════════════════ */
+  const regForm    = document.getElementById('reg-form');
+  const regSuccess = document.getElementById('reg-success');
+
+  if (regForm) {
+    regForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btn = regForm.querySelector('button[type="submit"]');
+      const origText = btn.innerHTML;
+      btn.innerHTML = 'Processing...';
+      btn.disabled  = true;
+
+      setTimeout(() => {
+        regForm.style.display = 'none';
+        if (regSuccess) regSuccess.classList.add('show');
+      }, 1400);
+    });
+  }
+
+  /* ════════════════════════════════════════
+     SMOOTH SCROLL FOR ALL #HASH LINKS
+  ════════════════════════════════════════ */
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  /* ════════════════════════════════════════
+     PLANET VISUAL MOUSE INTERACTION (CSS planets)
+  ════════════════════════════════════════ */
+  document.querySelectorAll('.planet-ring-container').forEach(container => {
+    container.addEventListener('mousemove', (e) => {
+      const r  = container.getBoundingClientRect();
+      const cx = r.left + r.width  / 2;
+      const cy = r.top  + r.height / 2;
+      const dx = (e.clientX - cx) / (r.width  / 2);
+      const dy = (e.clientY - cy) / (r.height / 2);
+      container.style.transform = `rotateX(${dy * -12}deg) rotateY(${dx * 14}deg)`;
+      container.style.transformStyle = 'preserve-3d';
+    });
+    container.addEventListener('mouseleave', () => {
+      container.style.transform = '';
+      container.style.transition = 'transform .6s cubic-bezier(0.16,1,0.3,1)';
+      setTimeout(() => container.style.transition = '', 600);
+    });
+  });
+
+  /* ════════════════════════════════════════
+     CONSOLE EASTER EGG
+  ════════════════════════════════════════ */
+  console.log(
+    '%cTECHFEST 30.0',
+    'color:#00f0ff;font-family:monospace;font-size:18px;font-weight:bold;letter-spacing:4px;'
+  );
+  console.log('%cIgnite The Future · IIT Bombay · Nov 14–16, 2025', 'color:#3a5270;font-family:monospace;font-size:11px;');
+
+})();
+
+  </script>
+
+</body>
+</html>
